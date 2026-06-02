@@ -1,0 +1,306 @@
+% ----------------------------------------------------------
+% Desenvolvimento do Projeto
+% ----------------------------------------------------------
+\chapter{Desenvolvimento do Projeto}
+\label{cha:desenvolvimento}
+
+Este capítulo detalha as etapas de concepção, modelagem e implementação do sistema \textit{SyncCarreira}. O foco estrutural deste documento abrange desde o levantamento inicial de requisitos até a definição da arquitetura de \textit{back-end} e das estratégias de segurança e implantação, garantindo a robustez necessária para o processamento de dados sensíveis no contexto de testes vocacionais.
+
+\section{Escopo do Projeto}
+
+O escopo deste projeto compreende o desenvolvimento de uma plataforma \textit{Web} responsiva, estruturada no modelo \textit{Software as a Service} (SaaS), voltada para a automação e gestão de testes vocacionais em instituições de ensino. O sistema visa atender a três perfis distintos de usuários: Administrador, Psicóloga Escolar e Aluno.
+
+Para solucionar o problema de lentidão e processos manuais na orientação vocacional, o sistema entregará as seguintes funcionalidades:
+
+\begin{itemize}
+    \item \textbf{Módulo de Autenticação e Autorização:} Sistema de \textit{login} seguro com controle de acesso baseado em perfis (\textit{Role-Based Access Control}), garantindo o isolamento de dados entre diferentes instituições e usuários.
+
+    \item \textbf{Gestão Dinâmica de Testes:} Ferramenta administrativa que permite às psicólogas cadastrar, editar, visualizar e excluir testes vocacionais, inserindo perguntas, escalas e pesos personalizados diretamente na plataforma.
+
+    \item \textbf{Módulo do Aluno:} Interface interativa e gamificada (utilizando componentes como a Escala Likert) para a realização dos testes vocacionais de forma digital.
+
+    \item \textbf{Feedback Instantâneo:} O motor do sistema processará as respostas em tempo real e, ao finalizar a submissão, fornecerá um \textit{feedback} imediato na tela do aluno com o seu perfil vocacional calculado.
+
+    \item \textbf{Motor de Avaliação (\textit{Back-end}):} Algoritmo responsável por receber as respostas do aluno, tabular os dados com base nos pesos pré-definidos e calcular o perfil vocacional resultante.
+
+    \item \textbf{Módulo da Psicóloga (\textit{Dashboard}):} Painel de gestão em que a profissional poderá visualizar a lista de alunos de sua instituição, acompanhar o \textit{status} de preenchimento dos testes e acessar os relatórios finais com os resultados consolidados de cada estudante.
+
+    \item \textbf{Painel da Psicóloga (Filtros e Classificação):} Painel de gestão em que o profissional poderá acompanhar o progresso dos testes. O módulo contará com ferramentas de filtragem avançada, permitindo classificar e agrupar os alunos por turma e por resultado vocacional.
+
+    \item \textbf{Agendamento de Consultas:} Módulo integrado de calendário que permite à psicóloga marcar, organizar e gerenciar horários de atendimento e sessões de orientação individual com os alunos a partir do sistema.
+
+    \item \textbf{Módulo Administrativo:} Funcionalidades para o cadastro de escolas, psicólogas e alunos na base de dados.
+\end{itemize}
+
+\subsection{O que não faz parte do projeto (\textit{Out-of-scope})}
+
+Para garantir a viabilidade técnica do projeto dentro do cronograma acadêmico e focar no objetivo principal, os seguintes itens estão explicitamente fora do escopo desta versão:
+
+\begin{itemize}
+    \item \textbf{Desenvolvimento de Teoria Psicológica:} A equipe de desenvolvimento não criará um novo teste psicométrico do zero. O sistema utilizará lógicas de testes vocacionais de domínio público ou \textit{mockados} (simulados) apenas para validar o funcionamento do \textit{software}, isentando-se da responsabilidade de validação clínica do Conselho Federal de Psicologia (CFP).
+
+    \item \textbf{Aplicativo Mobile Nativo:} O sistema será uma aplicação \textit{Web} responsiva (SPA) acessível via navegadores em celulares, mas não será desenvolvido ou publicado um aplicativo nativo para as lojas Android (\textit{Play Store}) ou iOS (\textit{App Store}).
+
+    \item \textbf{Módulo Financeiro e \textit{Gateway} de Pagamento:} Embora concebido como um modelo SaaS, não serão implementadas rotas de cobrança, emissão de boletos ou integração com APIs de cartão de crédito nesta versão MVP.
+
+    \item \textbf{Integração com Sistemas Escolares de Terceiros:} Não haverá integração de banco de dados ou APIs com sistemas de gestão acadêmica já existentes nas escolas (como TOTVS, Moodle, etc.) para importação automática de alunos. Os cadastros serão feitos via plataforma \textit{SyncCarreira}.
+\end{itemize}
+
+\section{Histórias de Usuário}
+
+O projeto \textit{SyncCarreira} adota a metodologia ágil Scrum, utilizando Histórias de Usuário (HU) para orientar o desenvolvimento de todo o ecossistema da plataforma, desde a jornada básica do MVP até as funcionalidades de gestão avançada previstas para a conclusão do projeto. As histórias a seguir refletem as necessidades de todos os perfis de usuários identificados.
+
+\subsection{Descrição das Histórias de Usuário}
+
+\paragraph{Perfil: Psicólogo (Gestão, Intervenção e Acompanhamento)}
+
+\begin{itemize}
+    \item \textbf{HU01 -- Monitoramento de Turma:} Como psicólogo, quero um painel de monitoramento de \textit{status} por turma, para que eu visualize o progresso dos alunos sem acessar dados sigilosos. \\
+    \textit{Critérios de Aceitação:} O sistema deve exibir lista de alunos por turma; filtrar por trilhas concluídas.
+
+    \item \textbf{HU02 -- Triagem de Necessidades:} Como psicólogo, quero visualizar alunos com dificuldades ou indecisos, para priorizar sessões (RN-03, RN-04). \\
+    \textit{Critérios de Aceitação:} Sistema deve gerar alerta visual (\textit{flag}) para alunos com \textit{status} "em dúvida".
+
+    \item \textbf{HU03 -- Customização de Trilhas:} Como psicólogo, quero criar e organizar trilhas customizadas, adaptando o conteúdo à necessidade da turma (RN-06). \\
+    \textit{Critérios de Aceitação:} Permitir cadastro, edição e exclusão de perguntas e trilhas.
+
+    \item \textbf{HU04 -- Curadoria de Materiais:} Como psicólogo, quero realizar a curadoria de \textit{links} externos, oferecendo material de consulta confiável (RN-05). \\
+    \textit{Critérios de Aceitação:} Permitir associar \textit{links} de fontes externas à trilha de "Informação".
+
+    \item \textbf{HU05 -- Emissão de Relatórios:} Como psicólogo, quero gerar relatórios de turma e individuais, para embasar \textit{feedbacks} técnicos. \\
+    \textit{Critérios de Aceitação:} Exportar panorama macro da turma e histórico detalhado do aluno.
+
+    \item \textbf{HU06 -- Comunicação de Feedback:} Como psicólogo, quero enviar \textit{feedbacks} personalizados pela plataforma, centralizando a análise e orientações. \\
+    \textit{Critérios de Aceitação:} Disponibilizar campo de texto editável para \textit{feedback} enviado ao aluno.
+
+    \item \textbf{HU07 -- Gestão de Agendamentos:} Como psicólogo, quero gerenciar o agendamento de sessões (individuais ou grupo), visualizando-as por calendário. \\
+    \textit{Critérios de Aceitação:} Notificar aluno automaticamente sobre o agendamento criado.
+\end{itemize}
+
+\paragraph{Perfil: Aluno (Engajamento, Reflexão e Organização)}
+
+\begin{itemize}
+    \item \textbf{HU08 -- Jornada de Aprendizado:} Como aluno, quero percorrer trilhas sequenciais, absorvendo conteúdo de forma lógica e gradativa (RN-01). \\
+    \textit{Critérios de Aceitação:} Bloquear acesso à trilha seguinte enquanto a atual não for concluída.
+
+    \item \textbf{HU09 -- Registro de Síntese:} Como aluno, quero registrar sínteses textuais ao final de cada trilha, expressando minhas reflexões (RN-02). \\
+    \textit{Critérios de Aceitação:} Campo de texto obrigatório para finalização de cada trilha.
+
+    \item \textbf{HU10 -- Panorama e Resultados:} Como aluno, quero visualizar leque de carreiras e histórico de trilhas, compreendendo minha evolução (RN-07, RN-08). \\
+    \textit{Critérios de Aceitação:} Exibir áreas sugeridas sem emitir diagnóstico fechado.
+
+    \item \textbf{HU11 -- Organização de Agenda:} Como aluno, quero visualizar meus agendamentos e \textit{feedbacks} recebidos, acompanhando meu progresso. \\
+    \textit{Critérios de Aceitação:} Exibir área dedicada no painel do aluno com o histórico de sessões.
+
+    \item \textbf{HU12 -- Configuração de Perfil:} Como aluno, quero personalizar meu perfil e selecionar interesses, tornando a experiência mais alinhada às minhas afinidades. \\
+    \textit{Critérios de Aceitação:} Permitir que o aluno atualize seus interesses declarados.
+\end{itemize}
+
+\paragraph{Perfil: Administrador (Governança, Segurança e Escala)}
+
+\begin{itemize}
+    \item \textbf{HU13 -- Cadastro e Gestão de Instituições:} Como administrador, quero cadastrar e gerir múltiplas instituições (escolas/ONGs), para que eu possa escalar o uso da plataforma para diferentes parceiros de forma isolada (RF-01). \\
+    \textit{Critérios de Aceitação:} O sistema deve permitir o cadastro de nome, CNPJ e configurações de acesso da instituição; os dados devem ser logicamente segregados por ID de instituição.
+
+    \item \textbf{HU14 -- Gestão de Perfis e Isolamento de Acesso:} Como administrador, quero gerir contas de psicólogas e alunos, atribuindo permissões específicas, para garantir que usuários acessem apenas os dados de sua própria instituição (RF-02, RNF-08). \\
+    \textit{Critérios de Aceitação:} O sistema deve validar o perfil (Admin, Psicólogo, Aluno) em cada requisição; deve impedir o acesso cruzado de dados entre instituições.
+
+    \item \textbf{HU15 -- Auditoria e Conformidade LGPD:} Como administrador, quero ferramentas para exclusão de dados e gestão de termos de uso, para que a plataforma permaneça em conformidade com a LGPD (RNF-02). \\
+    \textit{Critérios de Aceitação:} Deve haver uma funcionalidade para a exclusão irreversível de dados de alunos a pedido da instituição ou responsável legal.
+\end{itemize}
+
+\section{Arquitetura}
+
+Este capítulo detalha a estrutura lógica e tecnológica do \textit{SyncCarreira}. A arquitetura definida foi projetada para garantir que o sistema não apenas suporte as funcionalidades do MVP, mas que possua escalabilidade e robustez para a entrega final de dezembro de 2026, facilitando a manutenção e a evolução do projeto ao longo das \textit{Sprints}.
+
+\subsection{Definições da Arquitetura}
+
+O \textit{SyncCarreira} foi estruturado com base em uma Arquitetura em Camadas (\textit{Layered Architecture}), que garante a separação de responsabilidades entre a interface de usuário, a lógica de negócios e a persistência de dados. Esta definição arquitetural prioriza a manutenibilidade, permitindo que alterações na interface ou nas regras de negócio ocorram sem impactar o núcleo do sistema.
+
+O sistema gerencia o ciclo de vida da informação através de módulos de alta coesão, abstraindo operações básicas de persistência para níveis de governança e orquestração de dados:
+
+\begin{itemize}
+    \item \textbf{Administração de Baterias de Avaliação:} O sistema oferece um ambiente para a digitalização de instrumentos de orientação vocacional, onde o psicólogo configura questões, define pesos e estabelece a lógica de processamento dos resultados, adaptando os testes à realidade de cada turma.
+
+    \item \textbf{Gestão da Jornada do Orientando:} Este módulo centraliza o perfil do aluno, desde seu cadastro inicial até sua linha do tempo de evolução, garantindo a conformidade com a LGPD através de mecanismos de anonimização e exclusão segura de dados sensíveis.
+
+    \item \textbf{Orquestração de Sessões e Orientação:} O módulo permite que o psicólogo gerencie sua agenda de \textit{feedbacks} (individuais ou em grupo), mantendo o histórico de sessões e \textit{status} de execução, otimizando o fluxo de trabalho do profissional.
+
+    \item \textbf{Governança de Devolutivas e Relatórios:} A estrutura suporta a geração de relatórios que integram a análise subjetiva do psicólogo aos resultados quantitativos, permitindo o acompanhamento contínuo da evolução da turma e identificação de padrões de desenvolvimento.
+\end{itemize}
+
+\subsection{Diagrama da Arquitetura}
+
+O diagrama abaixo ilustra a arquitetura técnica do sistema, detalhando a infraestrutura em nuvem e a integração entre os componentes da aplicação:
+
+\begin{figure}[htb]
+    \centering
+    \caption{Representação da Arquitetura de Infraestrutura e Implantação (AWS Cloud).}
+    \label{fig_arquitetura}
+    \includegraphics[width=0.90\textwidth]{img/diag-1-arquitetura-infraestrutura-aws.png}
+    \legend{Fonte: Produzido pelos autores (2026).}
+\end{figure}
+
+A arquitetura foi estruturada para garantir escalabilidade e segurança, composta pelos seguintes elementos principais:
+
+\begin{itemize}
+    \item \textbf{Dispositivo do Usuário:} Interface \textit{front-end} desenvolvida em React, acessada via navegador \textit{web} e comunicando-se via HTTPS com os serviços em nuvem.
+
+    \item \textbf{AWS S3:} Responsável pela hospedagem dos arquivos estáticos (HTML/CSS/JS), garantindo alta disponibilidade e \textit{performance} no carregamento da interface.
+
+    \item \textbf{Instância AWS EC2:} Servidor Linux que hospeda o \textit{back-end} desenvolvido em Java/\textit{Spring Boot}, processando as regras de negócio e gerenciando as requisições REST.
+
+    \item \textbf{AWS RDS (MySQL):} Banco de dados gerenciado que garante a persistência das entidades do sistema, com conexão segura via JDBC realizada diretamente pelo \textit{back-end}.
+\end{itemize}
+
+\section{Tecnologias}
+
+O ecossistema tecnológico do \textit{SyncCarreira} foi selecionado para garantir robustez, segurança e escalabilidade, permitindo que a aplicação suporte desde a operação do MVP até a consolidação do projeto completo. Abaixo, detalham-se as tecnologias adotadas para cada componente da solução.
+
+\subsection{Front-end}
+
+O \textit{front-end} foi desenvolvido com abordagem \textit{mobile-first}, utilizando HTML, CSS e JavaScript para garantir uma interface intuitiva e acessível. A biblioteca React foi aplicada na estruturação de componentes reutilizáveis, otimizando a navegação, garantindo fluidez e assegurando uma experiência dinâmica e adaptável aos diversos dispositivos dos estudantes.
+
+\subsection{Back-end}
+
+O \textit{back-end} utiliza Java com o \textit{framework} \textit{Spring Boot}, estruturado sob o padrão de arquitetura em camadas (Controller, Service, Repository, Entity), o que garante a separação de responsabilidades, facilidade de manutenção e a robustez necessária para as regras de negócio complexas das trilhas vocacionais.
+
+\subsection{Banco de Dados}
+
+O sistema utiliza o banco de dados MySQL para o armazenamento das entidades e registros da plataforma, garantindo a integridade, a consistência dos dados e o suporte eficiente às transações relacionais necessárias para o funcionamento das trilhas de orientação e perfis de usuário.
+
+\subsection{Infraestrutura}
+
+A estratégia de infraestrutura baseia-se em um modelo SaaS (\textit{Software as a Service}) hospedado na nuvem, garantindo alta disponibilidade para os usuários finais.
+
+\subsubsection{Amazon Web Services (AWS)}
+
+A aplicação é hospedada na AWS (\textit{Amazon Web Services}), aproveitando a infraestrutura global para garantir a disponibilidade exigida para o horário letivo. Além disso, a segurança baseada em \textit{tokens} JWT (\textit{JSON Web Token}) é implementada para garantir a autorização e o isolamento lógico entre os diferentes perfis (Administrador, Psicóloga e Aluno) e entre diferentes instituições, cumprindo as diretrizes de segurança da informação.
+
+\section{Testes e Manutenibilidade}
+
+A estratégia de testes do \textit{SyncCarreira} foi concebida para assegurar a confiabilidade, a segurança dos dados e a conformidade com as regras de negócio estabelecidas, garantindo que o sistema evolua de forma estável durante todo o ciclo de desenvolvimento.
+
+\subsection{Plano de Testes}
+
+O plano de testes adota uma abordagem em camadas, onde a qualidade é validada desde o desenvolvimento unitário até a aceitação final. A estratégia foca na automação de processos, visando reduzir falhas em produção e garantir a integridade do isolamento de dados entre diferentes instituições. Os testes são executados automaticamente através do Maven em cada ciclo de \textit{build}, assegurando que novas implementações não comprometam funcionalidades existentes.
+
+A execução do plano de testes contempla:
+
+\begin{itemize}
+    \item \textbf{Testes Funcionais e Unitários:} Validação da lógica de negócio e componentes isolados via JUnit, garantindo que as regras de cada trilha operem conforme o esperado.
+
+    \item \textbf{Testes de Integração:} Validação da persistência de dados utilizando o banco H2, confirmando a comunicação correta entre as camadas Repository e o banco.
+
+    \item \textbf{Testes Não Funcionais:} Avaliação de \textit{performance} e carga, monitorando o tempo de resposta das consultas principais (meta de até 2s) e a disponibilidade do sistema em períodos de alta demanda escolar.
+
+    \item \textbf{Análise Estática e Convenções:} Aplicação de padrões de \textit{clean code} e documentação de API via Swagger, facilitando a manutenibilidade do código por terceiros.
+\end{itemize}
+
+\section{Segurança, Privacidade e Legislação}
+
+Esta seção estabelece os compromissos do \textit{SyncCarreira} com a proteção de dados e a conformidade legal, priorizando um ambiente de confiança para a interação entre alunos, psicólogos e instituições de ensino. A segurança da informação é tratada como um requisito fundamental para a operação do sistema, assegurando que o tratamento de dados pessoais ocorra de forma ética e protegida.
+
+\subsection{Critérios de Segurança e Privacidade}
+
+O sistema foi projetado para garantir que as informações de cada participante permaneçam restritas ao contexto da sua própria instituição de ensino. O acesso à plataforma é rigorosamente controlado, assegurando que cada usuário --- seja ele aluno, psicólogo ou administrador --- visualize apenas os dados necessários para o exercício de sua função. Essa estrutura de governança impede o cruzamento de informações entre diferentes escolas ou grupos, protegendo o sigilo e a privacidade dos registros individuais. Além disso, todas as informações sensíveis dos estudantes são armazenadas com proteção rigorosa contra acessos não autorizados, reforçando o cuidado necessário com a jornada de autodescoberta dos jovens.
+
+\subsection{Observância à Legislação}
+
+O \textit{SyncCarreira} está em conformidade com as diretrizes da Lei Geral de Proteção de Dados (LGPD), tratando a privacidade como um compromisso central do serviço prestado. A plataforma foi estruturada para respeitar o direito de controle do usuário sobre seus próprios dados, oferecendo mecanismos que permitem às instituições parceiras gerenciar a permanência das informações, incluindo o procedimento para exclusão ou anonimização dos registros quando o vínculo do aluno com a escola é finalizado. O sistema assegura que os dados coletados sejam utilizados exclusivamente para a finalidade de orientação vocacional, garantindo total transparência e conformidade com o cenário legal vigente para o tratamento de dados pessoais no ambiente educacional.
+
+\section{Modelo de Banco de Dados}
+
+Este tópico apresenta a estrutura de dados do \textit{SyncCarreira}, projetada para organizar as informações dos usuários, o fluxo das trilhas de orientação e os registros de interação, garantindo a integridade e o isolamento dos dados.
+
+\subsection{Modelo Entidade Relacionamento -- MER}
+
+O modelo foi desenvolvido para refletir as necessidades de negócio do sistema, estabelecendo as relações entre as entidades fundamentais: Instituição, Usuário, Trilha, Pergunta, Resposta e Agendamento. O desenho foca na hierarquia de acesso, onde cada instituição detém seus próprios usuários e turmas, e na sequência lógica necessária para o percurso do aluno pelas trilhas.
+
+\begin{figure}[H]
+    \centering
+    \caption{Modelo Entidade Relacionamento (MER) do SyncCarreira.}
+    \label{fig_mer}
+    \includegraphics[width=0.90\textwidth]{img/diag-2-modelo-entidade-relacionamento.png}
+    \legend{Fonte: Autoria própria (2026).}
+\end{figure}
+
+\subsection{Diagrama Entidade Relacionamento -- DER (Tabelas)}
+
+O diagrama abaixo representa a estrutura física do banco de dados, detalhando as tabelas e suas respectivas chaves primárias e estrangeiras:
+
+\begin{figure}[H]
+    \centering
+    \caption{Diagrama Entidade Relacionamento (DER) do SyncCarreira.}
+    \label{fig_der}
+    \includegraphics[width=0.90\textwidth]{img/diag-3-diagrama-entidade-relacionamento.png}
+    \legend{Fonte: Autoria própria (2026).}
+\end{figure}
+
+\subsection{Dicionário de Dados}
+
+O dicionário abaixo descreve as principais tabelas e campos utilizados na persistência:
+
+\begin{table}[htb]
+\ABNTEXfontereduzida
+\caption[Dicionário de Dados do SyncCarreira]{Dicionário de dados do SyncCarreira.}
+\label{tab-dicionario}
+\begin{tabular}{p{2.5cm}|p{4cm}|p{7.5cm}}
+\textbf{Tabela} & \textbf{Campo} & \textbf{Descrição} \\
+\hline
+Instituicao & id, nome, cnpj & Dados da escola ou ONG parceira. \\
+\hline
+Usuario & id, nome, perfil, senha & Cadastro de administradores, psicólogos e alunos. \\
+\hline
+Trilha & id, titulo, pilar, ordem & Configuração dos pilares da jornada (ex: Autoconhecimento). \\
+\hline
+Pergunta & id, texto, tipo & Questões associadas às trilhas de orientação. \\
+\hline
+Resposta & id, valor, síntese & Registros das interações e reflexões do aluno. \\
+\hline
+Agendamento & id, data, status & Registros de sessões e orientações da psicóloga. \\
+\end{tabular}
+\legend{Fonte: Autoria própria (2026).}
+\end{table}
+
+\section{Duração / Cronograma}
+
+O projeto \textit{SyncCarreira} possui uma estimativa total de execução de 10 meses, divididos em duas fases principais. A primeira fase foca no planejamento e na entrega de um Produto Mínimo Viável (MVP), enquanto a segunda fase foca na escala, integração de recursos avançados e testes de carga.
+
+\subsection{Análise da Duração do Projeto}
+
+Abaixo, apresentamos o cronograma detalhado por semanas de desenvolvimento:
+
+\begin{table}[htb]
+\ABNTEXfontereduzida
+\caption[Cronograma de Desenvolvimento do SyncCarreira]{Cronograma de desenvolvimento do SyncCarreira.}
+\label{tab-cronograma}
+\begin{tabular}{p{2.5cm}|p{4.5cm}|p{2cm}|p{5cm}}
+\textbf{Fase} & \textbf{Atividade} & \textbf{Duração} & \textbf{Entregável principal} \\
+\hline
+I. Concepção & Levantamento de Requisitos e Análise de Mercado & 3 semanas & Documento de Visão e RF/RNF \\
+\hline
+I. Concepção & Modelagem de Dados e Arquitetura UML & 2 semanas & DER, Diagramas de Classes e Componentes \\
+\hline
+II. MVP & Configuração do Ambiente (Java/Spring/DB) & 1 semana & Repositório e Pipeline CI/CD \\
+\hline
+II. MVP & Desenvolvimento do Módulo de Autenticação (OAuth2/JWT) & 2 semanas & Sistema de Login funcional \\
+\hline
+II. MVP & Motor de Testes e Persistência de Respostas & 4 semanas & Fluxo principal do teste vocacional \\
+\hline
+II. MVP & Painel Básico (\textit{Frontend} SPA) & 3 semanas & Interface de acompanhamento inicial \\
+\hline
+II. MVP & Testes Unitários e Integração (Core) & 2 semanas & Relatório de cobertura de testes \\
+\hline
+III. Refino & Curadoria e Trilhas de Informação & 4 semanas & Banco de dados de artigos e trilhas \\
+\hline
+III. Refino & Módulo de Feedbacks e Agendamentos & 3 semanas & Funcionalidade de interação Psicóloga-Aluno \\
+\hline
+IV. Escala & Dashboard de Análise e Relatórios (PDF/BI) & 5 semanas & Gerador de relatórios e Dashboards \\
+\hline
+IV. Escala & Testes de Performance, Carga e Segurança & 3 semanas & Relatório de estabilidade e segurança \\
+\hline
+V. Encerramento & Deploy Final e Homologação & 2 semanas & Sistema em ambiente de produção \\
+\end{tabular}
+\legend{Fonte: Autoria própria (2026).}
+\end{table}
